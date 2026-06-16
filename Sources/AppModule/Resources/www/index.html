@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="sk">
+ <head>
+  <meta charset="utf-8"/>
+  <link href="https://media.base44.com/images/public/69a9d93535f2503f342ee4d1/f63990bf5_logo.png" rel="icon" type="image/svg+xml"/>
+  <!-- Mobile-first viewport: prevents zoom on input focus (iOS) -->
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+  <!-- PWA / App Store compliance -->
+  <meta content="yes" name="mobile-web-app-capable"/>
+  <meta content="yes" name="apple-mobile-web-app-capable"/>
+  <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
+  <meta content="Phase" name="apple-mobile-web-app-title"/>
+  <meta content="Phase" name="application-name"/>
+  <meta content="#FFF0F5" name="theme-color"/>
+  <!-- SEO / Social -->
+  <meta content="A privacy-first, AI-enhanced menstrual cycle tracker that helps you harmonize your lifestyle, nutrition, and well-being with your body's natural phases." name="description"/>
+  <meta content="Phase" property="og:title"/>
+  <meta content="A privacy-first, AI-enhanced menstrual cycle tracker that helps you harmonize your lifestyle, nutrition, and well-being with your body's natural phases." property="og:description"/>
+  <meta content="website" property="og:type"/>
+  <!-- Manifest & Icons -->
+  <link href="/manifest.json" rel="manifest"/>
+    <style>
+    /* Keep onboarding inputs visually centered without overriding app layout utilities. */
+    input[type="date"],
+    input[type="text"],
+    input:not([type]) {
+      box-sizing: border-box !important;
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      padding-left: 1rem !important;
+      padding-right: 1rem !important;
+    }
+
+    input[type="text"],
+    input:not([type]) {
+      text-align: left !important;
+    }
+
+    input[type="date"] {
+      -webkit-appearance: none !important;
+      appearance: none !important;
+      text-align: center !important;
+    }
+
+    input[type="date"]::-webkit-date-and-time-value {
+      margin: 0 auto;
+      min-width: 0;
+      width: 100%;
+      text-align: center;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      display: none !important;
+      -webkit-appearance: none;
+      width: 0;
+      height: 0;
+      padding: 0;
+      margin: 0;
+    }
+
+    /* iOS WKWebView renders <input type="time"> with a right-floating pill
+       button that ignores the container width. Strip the appearance and
+       force a left-aligned, full-width text-like look so it matches every
+       other input in the app. Same treatment for the time-value subpart and
+       the date-and-time button on iOS 17+. */
+    input[type="time"] {
+      box-sizing: border-box !important;
+      display: block !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      -webkit-appearance: none !important;
+      appearance: none !important;
+      background-image: none !important;
+      text-align: left !important;
+      font: inherit !important;
+      color: inherit !important;
+    }
+    input[type="time"]::-webkit-date-and-time-value {
+      margin: 0 !important;
+      padding: 0 !important;
+      min-width: 0 !important;
+      width: 100% !important;
+      text-align: left !important;
+    }
+    input[type="time"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-clear-button,
+    input[type="time"]::-webkit-inner-spin-button,
+    input[type="time"]::-webkit-outer-spin-button {
+      display: none !important;
+      -webkit-appearance: none !important;
+      width: 0 !important;
+      height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    /* Same nudge for date so the value sits left like the rest. */
+    input[type="date"]::-webkit-date-and-time-value {
+      text-align: left !important;
+    }
+
+    /* The floating AI Settings pill is only inserted into the DOM on the
+       AskPhase route, and removed by the route observer when leaving it, so
+       no CSS visibility gate is needed (the gate was actually racing the
+       data-route attribute and keeping the pill invisible). */
+    #phase-ai-engine-toggle { display: flex !important; }
+
+    /* Home pull-to-reveal: replace the default 150ms ease with a longer,
+       spring-like curve so a fast release decelerates with a touch of
+       overshoot instead of snapping. */
+    body[data-route="home"] .overflow-hidden.transition-all {
+      transition-duration: 520ms;
+      transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Let pages scroll naturally — locking html/body to 100vh broke any
+       route that didn't carry h-screen + overflow-y-auto on its own root
+       (Onboarding, AskPhase chat input, etc.). The earlier "scroll too low"
+       issue was already fixed by removing min-h-screen from page roots. */
+</style>
+<title>
+   Phase
+  </title>
+  <script crossorigin="" src="/assets/index-Bp52fCRg.js" type="module">
+  </script>
+  <link crossorigin="" href="/assets/index-DtY6oiha.css" rel="stylesheet"/>
+  <!-- Preload the lazy chunks the boot path always needs (Onboarding loader,
+       its Home neighbour, and shared modules) so they fetch in parallel with
+       the main bundle instead of waiting for React.lazy to fire. -->
+  <link rel="modulepreload" crossorigin="" href="/assets/AskPhase-YjceNwyQ.js"/>
+  <link rel="modulepreload" crossorigin="" href="/assets/Onboarding-BLX7SJVF.js"/>
+  <link rel="modulepreload" crossorigin="" href="/assets/Home-DgWK1iyH.js"/>
+  <link rel="modulepreload" crossorigin="" href="/assets/phaseKnowledge-B3lZM9G7.js"/>
+  <link rel="modulepreload" crossorigin="" href="/assets/ThemeContext-msUgeUv6.js"/>
+  <link rel="modulepreload" crossorigin="" href="/assets/BottomNav-C7Abl2vN.js"/>
+   <script>
+     // Detect if we're running in the native iOS app.
+     window.isPhaseApp = window.location.protocol === "phase:";
+   </script>
+   <script type="module">
+    if (window.self === window.top && !window.isPhaseApp) {
+  // Only run analytics in web context, not in native app
+  let lastPath = "";
+  function getPageNameFromPath(path) {
+    const segments = path.split("/").filter(Boolean);
+    return segments[0] || null;
+  }
+  
+  function trackPageView() {
+    const path = window.location.pathname;
+    if (path === lastPath) return;
+    lastPath = path;
+    const pageName = getPageNameFromPath(path) || "home";
+    const appId = "69a9d93535f2503f342ee4d1";
+    if (!appId) return;
+    fetch(`/api/app-logs/${appId}/log-user-in-app/${pageName}`, {
+      method: "POST",
+    }).catch(() => {});
+  }
+  const originalPushState = history.pushState.bind(history);
+  history.pushState = function (...args) {
+    originalPushState(...args);
+    trackPageView();
+  };
+  const originalReplaceState = history.replaceState.bind(history);
+  history.replaceState = function (...args) {
+    originalReplaceState(...args);
+    trackPageView();
+  };
+  window.addEventListener("popstate", trackPageView);
+  trackPageView();
+}
+   </script>
+  <meta content="https://media.base44.com/images/public/69a9d93535f2503f342ee4d1/f63990bf5_logo.png/v1/fill/w_1200,h_630/f63990bf5_logo.png" property="og:image"/>
+  <meta content="https://phase-app-alpha.base44.app" property="og:url"/>
+  <meta content="Phase" property="og:site_name"/>
+  <meta content="Phase" name="twitter:title"/>
+  <meta content="A privacy-first, AI-enhanced menstrual cycle tracker that helps you harmonize your lifestyle, nutrition, and well-being with your body's natural phases." name="twitter:description"/>
+  <meta content="https://media.base44.com/images/public/69a9d93535f2503f342ee4d1/f63990bf5_logo.png/v1/fill/w_1200,h_630/f63990bf5_logo.png" name="twitter:image"/>
+  <meta content="summary_large_image" name="twitter:card"/>
+  <meta content="https://phase-app-alpha.base44.app" name="twitter:url"/>
+  <link href="https://phase-app-alpha.base44.app" rel="canonical"/>
+  <script data-seo-source="builder" type="application/ld+json">
+   {"name": "Phase", "@context": "https://schema.org", "@type": "WebSite", "url": "https://phase-app-alpha.base44.app"}
+  </script>
+  <script data-seo-source="builder" type="application/ld+json">
+   {"name": "Phase", "logo": "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/69a9d93535f2503f342ee4d1/fc2e755ae_logo.png", "@context": "https://schema.org", "@type": "Organization", "url": "https://phase-app-alpha.base44.app"}
+  </script>
+ </head>
+ <body>
+  <div id="root">
+   <div data-seo-source="builder" id="seo-snapshot" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">
+    <h1>
+     Phase
+    </h1>
+    <p>
+     A privacy-first, AI-enhanced menstrual cycle tracker that helps you harmonize your lifestyle, nutrition, and well-being with your body's natural phases.
+    </p>
+    <nav aria-label="Pages">
+     <h2>
+      Pages
+     </h2>
+     <ul>
+      <li>
+       <a href="/AskPhase">
+        Ask Phase
+       </a>
+      </li>
+      <li>
+       <a href="/Home">
+        Home
+       </a>
+      </li>
+      <li>
+       <a href="/Calendar">
+        Calendar
+       </a>
+      </li>
+      <li>
+       <a href="/CycleStats">
+        Cycle Stats
+       </a>
+      </li>
+      <li>
+       <a href="/Settings">
+        Settings
+       </a>
+      </li>
+     </ul>
+    </nav>
+   </div>
+  </div>
+    <script>
+      // SPA and API routing support for native app
+      (function() {
+        const isNativeApp = window.location.protocol === "phase:";
+        
+        if (!isNativeApp) return; // Only apply in native app
+
+        // -------- AI bridge: route InvokeLLM through native FoundationModels --------
+        // Pending request callbacks keyed by id. Resolved by the native side.
+        window.__phaseAIPending = window.__phaseAIPending || {};
+        window.__phaseAIResolve = function (payload) {
+          if (!payload || !payload.id) return;
+          const cb = window.__phaseAIPending[payload.id];
+          if (!cb) return;
+          delete window.__phaseAIPending[payload.id];
+          if (payload.ok) {
+            cb.resolve(payload.text || "");
+          } else {
+            cb.reject(new Error(payload.error || "AI request failed"));
+          }
+        };
+
+        function localFallback(prompt) {
+          try {
+            if (window.PhaseLocalAI && typeof window.PhaseLocalAI.respond === 'function') {
+              return window.PhaseLocalAI.respond(prompt);
+            }
+          } catch (e) {}
+          return "Phase couldn't reach the AI engine. Please try again in a moment.";
+        }
+
+        function invokeNativeAI(prompt, instructions) {
+          const pref = (typeof window.phaseAIPreference === 'function') ? window.phaseAIPreference() : 'local';
+          // "Local" engine: answer entirely on-device by retrieving from the
+          // bundled phaseKnowledge data. No network, no model file, no API key.
+          if (pref === 'local') {
+            return Promise.resolve(localFallback(prompt));
+          }
+          // Apple Intelligence / ChatGPT — go through the Swift bridge. If the
+          // bridge isn't available (running outside the native app) OR the
+          // request fails (no API key, no Apple Intelligence, network down),
+          // gracefully fall back to local retrieval so the chat never errors.
+          return new Promise(resolve => {
+            const handlers = (window.webkit && window.webkit.messageHandlers) || {};
+            if (!handlers.phaseAI) {
+              resolve(localFallback(prompt));
+              return;
+            }
+            const id = "ai_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+            window.__phaseAIPending[id] = {
+              resolve,
+              // The bridge expects { resolve, reject }; convert any reject
+              // into a local-fallback resolution so chat code never sees an
+              // error throw out of InvokeLLM.
+              reject: () => resolve(localFallback(prompt))
+            };
+            handlers.phaseAI.postMessage({
+              type: "invokeLLM",
+              id: id,
+              prompt: prompt || "",
+              instructions: instructions || "",
+              preference: pref
+            });
+          });
+        }
+        // Expose for any non-fetch callers.
+        window.phaseInvokeAI = invokeNativeAI;
+
+        // -------- Base44 isolation --------
+        // The bundled JS still contains the Base44 SDK as dead code, but every
+        // network call it tries to make is intercepted here and either rerouted
+        // to the local phase:// URL scheme handler or stubbed.
+        function isBase44Url(u) {
+          return typeof u === 'string' && (u.indexOf('base44.app') !== -1 || u.indexOf('base44.com') !== -1);
+        }
+        function isLocalApiPath(u) {
+          return typeof u === 'string' && (u.indexOf('/api/') === 0 || u.indexOf('app-logs') !== -1);
+        }
+        // Map Base44 absolute URLs onto the local phase:// API surface so the
+        // existing URL scheme handler in WebView.swift can serve them.
+        function rewriteBase44ToLocal(u) {
+          if (typeof u !== 'string' || !isBase44Url(u)) return u;
+          try {
+            const parsed = new URL(u);
+            let path = parsed.pathname || '/';
+            // Drop "/api" prefix if present.
+            if (path.indexOf('/api/') === 0) path = path.slice(4);
+            // Drop "/apps/{appId}/" prefix if present.
+            const appsMatch = path.match(/^\/apps\/[^/]+\/(.*)$/);
+            if (appsMatch) path = '/' + appsMatch[1];
+            return 'phase://app/api' + path + (parsed.search || '');
+          } catch (e) {
+            return 'phase://app/api/_unknown';
+          }
+        }
+
+        // Intercept fetch
+        const originalFetch = window.fetch;
+        window.fetch = function(resource, config) {
+          const url = typeof resource === 'string' ? resource : (resource && resource.url) || '';
+
+          // Route AI requests through the on-device / cloud bridge.
+          if (typeof url === 'string' && url.indexOf('/integration-endpoints/Core/InvokeLLM') !== -1) {
+            let body = {};
+            try {
+              const raw = config && config.body;
+              if (typeof raw === 'string') body = JSON.parse(raw);
+              else if (raw && typeof raw === 'object' && !(raw instanceof ArrayBuffer)) body = raw;
+            } catch (e) {}
+            const prompt = (body && body.prompt) || '';
+            return invokeNativeAI(prompt, body && body.instructions)
+              .then(text => new Response(JSON.stringify(text), {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' }
+              }))
+              .catch(err => new Response(JSON.stringify({ error: err.message }), {
+                status: 503,
+                headers: { 'Content-Type': 'application/json' }
+              }));
+          }
+
+          // Rewrite Base44 absolute URLs onto the local API surface.
+          if (isBase44Url(url)) {
+            const rewritten = rewriteBase44ToLocal(url);
+            const init = Object.assign({}, config || {});
+            return originalFetch.call(this, rewritten, init).catch(() =>
+              new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } })
+            );
+          }
+
+          // Stub legacy /api/ relative calls (analytics, app-logs, etc.)
+          if (typeof url === 'string' && isLocalApiPath(url)) {
+            return Promise.resolve(new Response('{}', {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+              url: url
+            }));
+          }
+
+          return originalFetch.apply(this, arguments);
+        };
+        
+        // Intercept XMLHttpRequest — axios (used by the Base44 SDK) defaults to XHR,
+        // so we must reroute InvokeLLM calls here too.
+        const originalOpen = XMLHttpRequest.prototype.open;
+        const originalSend = XMLHttpRequest.prototype.send;
+
+        XMLHttpRequest.prototype.open = function(method, url, ...rest) {
+          this.__phaseUrl = typeof url === 'string' ? url : '';
+          this.__phaseIsAI = this.__phaseUrl.indexOf('/integration-endpoints/Core/InvokeLLM') !== -1;
+          if (this.__phaseIsAI) {
+            // Route the open to a harmless local URL so the XHR enters the
+            // OPENED state — axios will then call setRequestHeader() on it
+            // (which throws InvalidStateError on UNSENT XHRs and rejects the
+            // promise as "something went wrong"). The actual network request
+            // is suppressed in send() below.
+            return originalOpen.call(this, method || 'POST', 'phase://app/api/_ai-bridge-stub', true);
+          }
+          if (isBase44Url(this.__phaseUrl)) {
+            const rewritten = rewriteBase44ToLocal(this.__phaseUrl);
+            this.__phaseUrl = rewritten;
+            return originalOpen.apply(this, [method, rewritten, ...rest]);
+          }
+          return originalOpen.apply(this, [method, url, ...rest]);
+        };
+
+        XMLHttpRequest.prototype.send = function(body) {
+          if (!this.__phaseIsAI) {
+            return originalSend.apply(this, arguments);
+          }
+          const xhr = this;
+          let bodyObj = {};
+          try {
+            if (typeof body === 'string') bodyObj = JSON.parse(body);
+            else if (body && typeof body === 'object') bodyObj = body;
+          } catch (e) {}
+
+          function finish(status, responseText) {
+            try {
+              Object.defineProperty(xhr, 'readyState', { configurable: true, get: () => 4 });
+              Object.defineProperty(xhr, 'status', { configurable: true, get: () => status });
+              Object.defineProperty(xhr, 'statusText', { configurable: true, get: () => status === 200 ? 'OK' : 'Error' });
+              Object.defineProperty(xhr, 'responseText', { configurable: true, get: () => responseText });
+              Object.defineProperty(xhr, 'response', { configurable: true, get: () => responseText });
+              Object.defineProperty(xhr, 'responseType', { configurable: true, get: () => '' });
+              Object.defineProperty(xhr, 'responseURL', { configurable: true, get: () => xhr.__phaseUrl || '' });
+              // axios uses these to figure out parsing. Without them it falls
+              // back to plain text and the SDK sees a quoted JSON string.
+              xhr.getAllResponseHeaders = () =>
+                'content-type: application/json\r\ncontent-length: ' + responseText.length + '\r\n';
+              xhr.getResponseHeader = (name) =>
+                String(name || '').toLowerCase() === 'content-type' ? 'application/json' : null;
+            } catch (e) {}
+            if (typeof xhr.onreadystatechange === 'function') {
+              try { xhr.onreadystatechange(); } catch (e) {}
+            }
+            try { xhr.dispatchEvent(new Event('readystatechange')); } catch (e) {}
+            if (typeof xhr.onload === 'function') {
+              try { xhr.onload(); } catch (e) {}
+            }
+            try { xhr.dispatchEvent(new Event('load')); } catch (e) {}
+            try { xhr.dispatchEvent(new Event('loadend')); } catch (e) {}
+          }
+
+          invokeNativeAI(bodyObj.prompt || '', bodyObj.instructions || '')
+            .then(text => finish(200, JSON.stringify(text)))
+            .catch(err => finish(503, JSON.stringify({ error: err.message })));
+        };
+      })();
+    </script>
+    <script>
+      // Service Worker Registration — only useful on http(s) origins. In the
+      // native app (phase:// scheme) registration always fails, so skip it.
+      if ('serviceWorker' in navigator && !window.isPhaseApp) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+      }
+
+      // ---------- Ask Phase: AI engine preference toggle -—--------
+      // Lets the user choose Apple Intelligence (on-device, private) vs Cloud
+      // (better Slovak quality) directly inside the chat view.
+      const AI_PREF_KEY = 'phase_ai_engine'; // 'local' | 'on-device' | 'cloud'
+      const AI_KEY_HINT_KEY = 'phase_ai_key_hint'; // last 4 chars hint for UI only
+      // Default to LOCAL so the chat works out-of-the-box on every device
+      // without Apple Intelligence and without an OpenAI key. Users on iOS 26
+      // can switch to "Apple Intelligence" inside the gear modal; users with
+      // a paid OpenAI key can switch to "ChatGPT".
+      function currentAIPref() {
+        const v = localStorage.getItem(AI_PREF_KEY);
+        if (v === 'local' || v === 'on-device' || v === 'cloud') return v;
+        return 'local';
+      }
+      // Exposed so the fetch/XHR interceptors can read it without re-fetching.
+      window.phaseAIPreference = currentAIPref;
+
+      // ====================================================================
+      // PhaseLocalAI: pure-JS retrieval over the bundled phaseKnowledge data.
+      // Acts as the on-device "knowledge-base chat" engine. No network calls,
+      // no API key, no model file — answers are synthesised from indexed
+      // chunks scored by token overlap + character-trigram similarity (a
+      // lightweight stand-in for sentence embeddings that works decently in
+      // bilingual EN/SK use). Bundle delta: ~0.
+      // ====================================================================
+      (function () {
+        // Normalize stop-word sets so they match the tokenizer's lowercased,
+        // diacritic-stripped output (otherwise Slovak words like "čo" never
+        // filter because the tokenizer outputs "co").
+        function stripDiacritics(s) {
+          return String(s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
+        }
+        const STOP_EN = new Set(['the','a','an','and','or','but','of','to','in','on','for','with','is','are','was','were','am','i','me','my','you','your','it','its','this','that','these','those','do','does','did','can','could','should','would','will','what','how','when','why','tell','about','some','any','more','please','very','help','should'].map(stripDiacritics));
+        const STOP_SK = new Set(['a','aj','ako','ale','ani','ano','ba','bez','by','cez','co','do','iba','ja','je','jeden','jej','jeho','ju','k','ku','ked','ktory','len','ma','mi','my','na','nad','nech','nie','o','od','on','ona','po','pod','popri','pre','pri','pred','preto','s','sa','si','so','tak','tato','tieto','to','tom','tomu','tu','tvoj','tym','u','v','vam','vy','z','za','ze','aky','aka','ake','su','byt','moj','moze','mozem','mam','pomoct','pomahaju','prosim','dakujem'].map(stripDiacritics));
+
+        // ---- Chunk extraction ----
+        function chunksFromKB(KB, lang) {
+          if (!KB || !KB.phases) return [];
+          const en = lang !== 'sk';
+          const out = [];
+          Object.entries(KB.phases).forEach(([key, p]) => {
+            const name = en ? p.name_en : p.name_sk;
+            const days = en ? p.days_en : p.days_sk;
+            const desc = en ? p.description_en : p.description_sk;
+            out.push({
+              id: key + '/desc',
+              phase: key, kind: 'description',
+              keywords: [name, key, 'phase', 'about', 'what is', 'tell me'],
+              text: [name, days, desc].filter(Boolean).join('. ')
+            });
+            const foods = en ? p.foods_en : p.foods_sk;
+            if (foods) {
+              out.push({
+                id: key + '/foods',
+                phase: key, kind: 'foods',
+                keywords: [name, key, 'food', 'eat', 'jedlo', 'jedál', 'jest', 'recommended', 'avoid'],
+                text: (en ? 'Foods for the ' + name + '. Eat: ' : 'Jedlá pre ' + name + '. Jesť: ') +
+                  (foods.eat || []).join('; ') +
+                  (en ? '. Avoid: ' : '. Vyhýbať sa: ') +
+                  (foods.avoid || []).join('; ')
+              });
+            }
+            const supplements = en ? p.supplements_en : p.supplements_sk;
+            if (supplements && supplements.length) {
+              out.push({
+                id: key + '/supps',
+                phase: key, kind: 'supplements',
+                keywords: [name, key, 'supplement', 'vitamín', 'doplnok', 'magnesium'],
+                text: (en ? 'Supplements for ' : 'Doplnky pre ') + name + ': ' + supplements.join('; ')
+              });
+            }
+            const herbal = en ? p.herbal_en : p.herbal_sk;
+            if (herbal) {
+              const lines = [];
+              ['slovak', 'tcm', 'ayurveda'].forEach(tradition => {
+                if (Array.isArray(herbal[tradition]) && herbal[tradition].length) {
+                  lines.push((en ? tradition : tradition) + ': ' + herbal[tradition].join('; '));
+                }
+              });
+              if (lines.length) {
+                out.push({
+                  id: key + '/herbal',
+                  phase: key, kind: 'herbal',
+                  keywords: [name, key, 'herb', 'tea', 'bylinky', 'čaj', 'remedy'],
+                  text: (en ? 'Herbal support for ' : 'Bylinková podpora pre ') + name + '. ' + lines.join('. ')
+                });
+              }
+            }
+            const sym = p.symptoms || [];
+            if (sym.length) {
+              out.push({
+                id: key + '/symptoms',
+                phase: key, kind: 'symptoms',
+                keywords: sym.concat([name, key, 'symptom', 'feel', 'pain', 'bolesť', 'pocity']),
+                text: (en ? 'Typical symptoms during ' : 'Typické príznaky počas ') + name + ': ' + sym.join(', ').replace(/_/g, ' ')
+              });
+            }
+          });
+          return out;
+        }
+
+        // ---- Tokenisation ----
+        function normalize(s) {
+          return String(s || '')
+            .toLowerCase()
+            .normalize('NFKD')
+            .replace(/[̀-ͯ]/g, '')
+            .replace(/[^a-z0-9\s]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+        }
+        function tokens(s, lang) {
+          const n = normalize(s).split(' ');
+          const stop = lang === 'sk' ? STOP_SK : STOP_EN;
+          return n.filter(t => t && t.length > 1 && !stop.has(t));
+        }
+        function trigrams(s) {
+          const x = ' ' + normalize(s) + ' ';
+          const out = new Set();
+          for (let i = 0; i < x.length - 2; i++) out.add(x.slice(i, i + 3));
+          return out;
+        }
+
+        // ---- Scoring ----
+        function scoreChunk(query, queryToks, queryTri, chunk, lang) {
+          const docToks = tokens([chunk.text].concat(chunk.keywords || []).join(' '), lang);
+          if (!docToks.length) return 0;
+          const docSet = new Set(docToks);
+          let overlap = 0;
+          queryToks.forEach(t => { if (docSet.has(t)) overlap += 1; });
+          const triDoc = trigrams(chunk.text + ' ' + (chunk.keywords || []).join(' '));
+          let triHit = 0;
+          queryTri.forEach(g => { if (triDoc.has(g)) triHit += 1; });
+          const triSim = queryTri.size ? triHit / queryTri.size : 0;
+          // Token overlap is the strongest signal; trigram fills in morphology
+          // (e.g. "ovulating" vs "ovulation"). Phase-keyword exact hits get a
+          // small boost so "tell me about luteal" lands on luteal/desc.
+          const phaseBoost = chunk.phase && normalize(query).indexOf(chunk.phase) !== -1 ? 0.8 : 0;
+          return overlap * 1.2 + triSim * 2.0 + phaseBoost;
+        }
+
+        // ---- Public API ----
+        let cachedKB = null;
+        let cachedChunks = { en: null, sk: null };
+
+        function detectLang(q) {
+          const sk = /[áäčďéíĺľňóôŕšťúýž]|menštr|cyklus|bolesť|tehotenstvo|prečo|ako|kedy/i.test(q);
+          return sk ? 'sk' : 'en';
+        }
+
+        function getChunks(lang) {
+          if (!cachedKB) cachedKB = window.__phaseKnowledge;
+          if (!cachedKB) return [];
+          if (!cachedChunks[lang]) cachedChunks[lang] = chunksFromKB(cachedKB, lang);
+          return cachedChunks[lang];
+        }
+
+        // The Base44 SDK sends `[system prompt]\n\n[user message]\nA:` as a
+        // single string. The system prompt is many times longer than the
+        // user's actual question, so token overlap gets dominated by noise
+        // ("you", "respond", "warm", etc.). Extract just the user message by
+        // grabbing the last non-empty line before the "A:" prompt cue.
+        function extractUserQuery(fullPrompt) {
+          if (!fullPrompt) return '';
+          let s = String(fullPrompt).trim();
+          s = s.replace(/\n?A:\s*$/i, '').trim();
+          const lines = s.split(/\n+/).map(l => l.trim()).filter(Boolean);
+          if (!lines.length) return s;
+          // Take the last line that doesn't look like a system instruction.
+          for (let i = lines.length - 1; i >= 0; i--) {
+            const line = lines[i];
+            if (line.length < 600 && !/^(you are|respond|response:|context:|system:|instructions:)/i.test(line)) {
+              return line;
+            }
+          }
+          return lines[lines.length - 1];
+        }
+
+        function respond(prompt) {
+          const query = extractUserQuery(prompt) || prompt;
+          const lang = detectLang(query);
+          const chunks = getChunks(lang);
+          if (!chunks.length) {
+            return lang === 'sk'
+              ? 'Vedomostná databáza sa ešte nenahrala. Skús to o chvíľu znova.'
+              : 'The knowledge base hasn\'t loaded yet. Please try again in a moment.';
+          }
+          const qt = tokens(query, lang);
+          const tri = trigrams(query);
+          const scored = chunks.map(c => ({ c, s: scoreChunk(query, qt, tri, c, lang) }))
+            .sort((a, b) => b.s - a.s);
+          const best = scored[0];
+          if (!best || best.s < 0.4) {
+            // Even on a weak match, give the user something actionable rather
+            // than an unhelpful "I don't know" — return the top chunk anyway
+            // with a softer framing.
+            if (best && best.s > 0.1) {
+              const softOpen = lang === 'sk'
+                ? 'Možno ti pomôže toto z databázy Phase:'
+                : 'This from the Phase knowledge base might help:';
+              return softOpen + '\n\n• ' + best.c.text;
+            }
+            return lang === 'sk'
+              ? 'Skús sa opýtať na konkrétnu fázu cyklu (menštruačná, folikulárna, ovulácia, luteálna), alebo na jedlá, doplnky, bylinky a symptómy.'
+              : 'Try asking about a specific cycle phase (menstrual, follicular, ovulation, luteal), or about foods, supplements, herbs, or symptoms.';
+          }
+          // Stitch top two if they belong to the same phase — gives a richer
+          // answer without going off-topic.
+          const top = [best.c];
+          if (scored[1] && scored[1].s > 0.5 && scored[1].c.phase === best.c.phase && scored[1].c.kind !== best.c.kind) {
+            top.push(scored[1].c);
+          }
+          const opening = lang === 'sk' ? 'Z databázy Phase:' : 'From the Phase knowledge base:';
+          return opening + '\n\n' + top.map(c => '• ' + c.text).join('\n\n');
+        }
+
+        window.PhaseLocalAI = {
+          // Always claim ready — the responder degrades gracefully with a
+          // helpful message if the knowledge base hasn't been imported yet.
+          ready() { return true; },
+          respond(prompt) { return respond(prompt || ''); },
+          _reset() { cachedKB = null; cachedChunks = { en: null, sk: null }; }
+        };
+      })();
+
+      // ----- AI config bridge (user-provided OpenAI key, stored in iOS Keychain) -----
+      window.__phaseAIConfigPending = window.__phaseAIConfigPending || {};
+      window.__phaseAIConfigResolve = function (payload) {
+        if (!payload || !payload.id) return;
+        const cb = window.__phaseAIConfigPending[payload.id];
+        if (!cb) return;
+        delete window.__phaseAIConfigPending[payload.id];
+        cb(payload);
+      };
+      function phaseAIConfigRequest(message) {
+        return new Promise(resolve => {
+          const handlers = (window.webkit && window.webkit.messageHandlers) || {};
+          if (!handlers.phaseAIConfig) {
+            resolve({ ok: false, error: 'config bridge unavailable' });
+            return;
+          }
+          const id = 'cfg_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+          window.__phaseAIConfigPending[id] = resolve;
+          handlers.phaseAIConfig.postMessage(Object.assign({ id: id }, message));
+        });
+      }
+
+      function injectAskPhaseAIToggle() {
+        if (window.location.pathname !== '/AskPhase') return;
+        if (document.getElementById('phase-ai-engine-toggle')) return;
+
+        // Floating button anchored to the viewport — does NOT depend on the
+        // chat header DOM being mounted yet, so it can't silently fail.
+        const isSlovak = (document.documentElement.lang || '').toLowerCase().startsWith('sk') ||
+                         localStorage.getItem('phase_language') === 'sk';
+
+        const container = document.createElement('div');
+        container.id = 'phase-ai-engine-toggle';
+        container.style.cssText = [
+          'position: fixed',
+          'top: calc(env(safe-area-inset-top, 44px) + 10px)',
+          'right: 12px',
+          'z-index: 9000',
+          'display: flex',
+          'align-items: center',
+          'gap: 6px',
+          'padding: 6px 10px 6px 12px',
+          'background: var(--phase-card-bg, var(--phase-bg, #FFF8FA))',
+          'border: 1px solid var(--phase-border, rgba(0,0,0,0.08))',
+          'border-radius: 999px',
+          'box-shadow: 0 6px 16px -4px rgba(0,0,0,0.15)',
+          'font-family: inherit',
+          'font-size: 11px',
+          'font-weight: 600',
+          'color: var(--phase-text-muted, #8B5A62)',
+          'user-select: none'
+        ].join(';');
+
+        // Gear button shows current engine + opens the AI settings modal.
+        const gear = document.createElement('button');
+        gear.type = 'button';
+        gear.setAttribute('aria-label', isSlovak ? 'Nastavenia AI' : 'AI settings');
+        gear.style.cssText = [
+          'border: none',
+          'background: transparent',
+          'color: inherit',
+          'padding: 2px 6px',
+          'margin-left: 4px',
+          'border-radius: 999px',
+          'font: inherit',
+          'font-size: 14px',
+          'line-height: 1',
+          'cursor: pointer',
+          'opacity: 0.85'
+        ].join(';');
+        // Inline SVG cog so we don't depend on the chat font's symbol set.
+        gear.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+        container.appendChild(gear);
+
+        function openKeyDialog() {
+          // Tear down any previous modal so re-taps don't stack.
+          const existing = document.getElementById('phase-ai-settings-modal');
+          if (existing) existing.remove();
+
+          const overlay = document.createElement('div');
+          overlay.id = 'phase-ai-settings-modal';
+          overlay.style.cssText = [
+            'position: fixed', 'inset: 0', 'z-index: 9500',
+            'display: flex', 'align-items: center', 'justify-content: center',
+            'padding: 20px',
+            'background: rgba(0,0,0,0.45)',
+            'backdrop-filter: blur(4px)', '-webkit-backdrop-filter: blur(4px)',
+            'font-family: inherit'
+          ].join(';');
+
+          const card = document.createElement('div');
+          card.style.cssText = [
+            'max-width: 380px', 'width: 100%',
+            'padding: 22px 22px 18px',
+            'border-radius: 20px',
+            'background: var(--phase-card-bg, var(--phase-bg, #FFF8FA))',
+            'color: var(--phase-text, #3D1A20)',
+            'border: 1px solid var(--phase-border, #F5C6D0)',
+            'box-shadow: 0 20px 50px -10px rgba(0,0,0,0.25)'
+          ].join(';');
+
+          const title = document.createElement('h3');
+          title.textContent = isSlovak ? 'Nastavenia AI' : 'AI settings';
+          title.style.cssText = 'margin: 0 0 6px; font-size: 18px; font-weight: 700;';
+
+          const blurb = document.createElement('p');
+          blurb.style.cssText = 'margin: 0 0 14px; font-size: 13px; line-height: 1.45; color: var(--phase-text-muted, #8B5A62);';
+          blurb.textContent = isSlovak
+            ? 'Vyber, kto odpovedá na otázky v Phase chate. ChatGPT vyžaduje tvoj vlastný OpenAI kľúč (uložený lokálne v iOS Keychain).'
+            : 'Choose who answers in the Phase chat. ChatGPT needs your own OpenAI key (stored locally in the iOS Keychain).';
+
+          // Engine selector lives inside this modal now (moved from Settings).
+          const engineSection = document.createElement('div');
+          engineSection.style.cssText = 'display: flex; flex-direction: column; gap: 6px; margin: 0 0 14px;';
+          const engineLabel = document.createElement('div');
+          engineLabel.textContent = isSlovak ? 'AI motor' : 'AI engine';
+          engineLabel.style.cssText = 'font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--phase-text-muted, #8B5A62); margin-bottom: 2px;';
+          engineSection.appendChild(engineLabel);
+
+          const engineLabels = isSlovak
+            ? { local: { t: 'Lokálny (offline)', s: 'Vedomostná databáza v aplikácii.' },
+                apple: { t: 'Apple Intelligence', s: 'Súkromné na zariadení (iOS 26+).' },
+                cloud: { t: 'ChatGPT (OpenAI)', s: 'Najvyššia kvalita. Vyžaduje API kľúč.' } }
+            : { local: { t: 'Local (offline)', s: 'On-device knowledge base.' },
+                apple: { t: 'Apple Intelligence', s: 'Private on-device (iOS 26+).' },
+                cloud: { t: 'ChatGPT (OpenAI)', s: 'Best quality. Needs an API key.' } };
+
+          function engineRow(value, copy) {
+            const r = document.createElement('label');
+            r.style.cssText = 'display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; cursor: pointer; border: 1px solid var(--phase-border, #F5C6D0); background: var(--phase-surface, rgba(0,0,0,0.04));';
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = 'phase-engine-radio';
+            radio.value = value;
+            radio.style.cssText = 'margin-top: 3px; accent-color: var(--phase-primary, #E8788A);';
+            const col = document.createElement('div');
+            col.style.cssText = 'flex: 1; min-width: 0;';
+            const t = document.createElement('div');
+            t.textContent = copy.t;
+            t.style.cssText = 'font-size: 14px; font-weight: 600;';
+            const s = document.createElement('div');
+            s.textContent = copy.s;
+            s.style.cssText = 'font-size: 12px; opacity: 0.75; margin-top: 2px;';
+            col.appendChild(t); col.appendChild(s);
+            r.appendChild(radio); r.appendChild(col);
+            radio.addEventListener('change', () => {
+              if (!radio.checked) return;
+              localStorage.setItem(AI_PREF_KEY, value);
+              paintEngine();
+              refreshChips();
+            });
+            return { row: r, radio };
+          }
+          const rLocal = engineRow('local', engineLabels.local);
+          const rApple = engineRow('on-device', engineLabels.apple);
+          const rCloud = engineRow('cloud', engineLabels.cloud);
+          engineSection.appendChild(rLocal.row);
+          engineSection.appendChild(rApple.row);
+          engineSection.appendChild(rCloud.row);
+          function paintEngine() {
+            const pref = currentAIPref();
+            [['local', rLocal], ['on-device', rApple], ['cloud', rCloud]].forEach(([v, r]) => {
+              r.radio.checked = pref === v;
+              r.row.style.borderColor = pref === v ? 'var(--phase-primary, #E8788A)' : 'var(--phase-border, #F5C6D0)';
+            });
+          }
+          paintEngine();
+
+          const keyLabel = document.createElement('div');
+          keyLabel.textContent = isSlovak ? 'OpenAI API kľúč' : 'OpenAI API key';
+          keyLabel.style.cssText = 'font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--phase-text-muted, #8B5A62); margin: 0 0 6px;';
+
+          const statusLine = document.createElement('div');
+          statusLine.style.cssText = 'margin: 0 0 10px; font-size: 12px; font-weight: 600; color: var(--phase-text-muted, #8B5A62);';
+
+          const input = document.createElement('input');
+          input.type = 'password';
+          input.autocomplete = 'off';
+          input.spellcheck = false;
+          input.placeholder = 'sk-...';
+          input.style.cssText = [
+            'width: 100%', 'box-sizing: border-box',
+            'padding: 12px 14px', 'margin: 0 0 14px',
+            'border-radius: 12px',
+            'border: 1px solid var(--phase-border, #F5C6D0)',
+            'background: var(--phase-surface, rgba(0,0,0,0.04))',
+            'color: var(--phase-text, #3D1A20)',
+            'font: inherit', 'font-size: 14px'
+          ].join(';');
+
+          const buttonsRow = document.createElement('div');
+          buttonsRow.style.cssText = 'display: flex; gap: 8px;';
+
+          function makeBtn(label, variant) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = label;
+            const isPrimary = variant === 'primary';
+            const isDanger = variant === 'danger';
+            b.style.cssText = [
+              'flex: ' + (isPrimary ? '2' : '1'),
+              'padding: 11px 12px',
+              'border-radius: 12px',
+              'border: 1px solid ' + (isPrimary || isDanger ? 'transparent' : 'var(--phase-border, #F5C6D0)'),
+              'background: ' + (isPrimary ? 'var(--phase-primary, #E8788A)' : isDanger ? 'rgba(220,38,38,0.1)' : 'transparent'),
+              'color: ' + (isPrimary ? '#fff' : isDanger ? '#B91C1C' : 'var(--phase-text, #3D1A20)'),
+              'font: inherit', 'font-weight: 600',
+              'cursor: pointer'
+            ].join(';');
+            return b;
+          }
+
+          const cancelBtn = makeBtn(isSlovak ? 'Zrušiť' : 'Cancel', 'ghost');
+          const clearBtn = makeBtn(isSlovak ? 'Odstrániť' : 'Remove', 'danger');
+          const saveBtn = makeBtn(isSlovak ? 'Uložiť' : 'Save', 'primary');
+
+          buttonsRow.appendChild(cancelBtn);
+          buttonsRow.appendChild(clearBtn);
+          buttonsRow.appendChild(saveBtn);
+
+          card.appendChild(title);
+          card.appendChild(blurb);
+          card.appendChild(engineSection);
+          card.appendChild(keyLabel);
+          card.appendChild(statusLine);
+          card.appendChild(input);
+          card.appendChild(buttonsRow);
+          overlay.appendChild(card);
+
+          function close() { overlay.remove(); }
+          cancelBtn.addEventListener('click', close);
+          overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+
+          // Refresh status row from native each open.
+          phaseAIConfigRequest({ type: 'status' }).then(res => {
+            const hint = res && res.hint;
+            if (hint) {
+              statusLine.textContent = (isSlovak ? 'Aktívny kľúč: …' : 'Active key: …') + hint;
+              statusLine.style.color = 'var(--phase-primary, #E8788A)';
+              clearBtn.disabled = false;
+              clearBtn.style.opacity = '1';
+            } else {
+              statusLine.textContent = isSlovak ? 'Žiadny kľúč nie je uložený.' : 'No key saved.';
+              clearBtn.disabled = true;
+              clearBtn.style.opacity = '0.4';
+            }
+          });
+
+          saveBtn.addEventListener('click', async () => {
+            const trimmed = (input.value || '').trim();
+            // Key is optional — engine choice is saved live by the radios, so
+            // an empty save just closes the modal. Only persist a key when the
+            // user actually typed one.
+            if (!trimmed) { close(); return; }
+            saveBtn.disabled = true; saveBtn.style.opacity = '0.6';
+            const result = await phaseAIConfigRequest({ type: 'setKey', key: trimmed });
+            if (result && result.ok) {
+              if (result.hint) localStorage.setItem(AI_KEY_HINT_KEY, result.hint);
+              // If the user just typed a key, assume they want ChatGPT next.
+              localStorage.setItem(AI_PREF_KEY, 'cloud');
+              refreshChips();
+              close();
+            } else {
+              saveBtn.disabled = false; saveBtn.style.opacity = '1';
+              statusLine.textContent = isSlovak ? 'Nepodarilo sa uložiť kľúč.' : 'Failed to save key.';
+              statusLine.style.color = '#B91C1C';
+            }
+          });
+
+          clearBtn.addEventListener('click', async () => {
+            clearBtn.disabled = true; clearBtn.style.opacity = '0.6';
+            const result = await phaseAIConfigRequest({ type: 'clearKey' });
+            if (result && result.ok) {
+              localStorage.removeItem(AI_KEY_HINT_KEY);
+              refreshChips();
+              close();
+            }
+          });
+
+          document.body.appendChild(overlay);
+          setTimeout(() => input.focus(), 50);
+        }
+        gear.addEventListener('click', openKeyDialog);
+        // When the pill is in "Connect ChatGPT" mode the whole thing is the
+        // call to action, so tapping anywhere inside opens the dialog too.
+        container.addEventListener('click', (e) => {
+          if (e.target === gear || gear.contains(e.target)) return;
+          const hasKey = !!localStorage.getItem(AI_KEY_HINT_KEY);
+          if (!hasKey) openKeyDialog();
+        });
+
+        // Pill label reflects the *currently active* engine so the user
+        // always knows what they're chatting with. The whole pill opens the
+        // engine settings modal.
+        const ENGINE_LABEL_FOR = {
+          local: isSlovak ? 'Lokálny AI' : 'Local AI',
+          'on-device': isSlovak ? 'Apple Intelligence' : 'Apple Intelligence',
+          cloud: isSlovak ? 'ChatGPT' : 'ChatGPT'
+        };
+        function refreshChips() {
+          const active = currentAIPref();
+          const hint = localStorage.getItem(AI_KEY_HINT_KEY);
+          const cloudWithoutKey = active === 'cloud' && !hint;
+          if (cloudWithoutKey) {
+            container.style.background = 'var(--phase-primary, #E8788A)';
+            container.style.color = '#fff';
+            container.style.borderColor = 'transparent';
+            container.style.padding = '8px 14px';
+            container.style.fontSize = '13px';
+            gear.innerHTML = (isSlovak ? '⚙ Pripojiť ChatGPT' : '⚙ Connect ChatGPT');
+            gear.style.color = '#fff';
+            gear.style.fontWeight = '700';
+            gear.style.opacity = '1';
+            gear.style.padding = '0';
+            gear.title = isSlovak ? 'Pripojiť ChatGPT' : 'Connect ChatGPT';
+          } else {
+            container.style.background = 'var(--phase-card-bg, var(--phase-bg, #FFF8FA))';
+            container.style.color = 'var(--phase-text-muted, #8B5A62)';
+            container.style.borderColor = 'var(--phase-border, rgba(0,0,0,0.08))';
+            container.style.padding = '6px 10px 6px 12px';
+            container.style.fontSize = '11px';
+            const engineLabel = ENGINE_LABEL_FOR[active] || (isSlovak ? 'Lokálny AI' : 'Local AI');
+            gear.innerHTML = engineLabel + ' &nbsp;⚙';
+            gear.style.color = 'var(--phase-text, #3D1A20)';
+            gear.style.fontWeight = '600';
+            gear.style.opacity = '1';
+            gear.style.padding = '0';
+            gear.title = isSlovak ? 'Nastavenia AI' : 'AI settings';
+          }
+        }
+        refreshChips();
+
+        // Sync the cached hint with what the keychain actually has — covers
+        // first-launch and reinstall where localStorage is empty but the key
+        // survived in the Keychain (or vice versa). If no key on first visit,
+        // open the dialog automatically so the user can connect ChatGPT in one
+        // tap instead of having to discover the floating button.
+        // No auto-prompt: default engine is Local AI which works offline. The
+        // user opens the gear modal themselves if they want ChatGPT.
+        phaseAIConfigRequest({ type: 'status' }).then(res => {
+          if (!res) return;
+          if (res.hint) localStorage.setItem(AI_KEY_HINT_KEY, res.hint);
+          else localStorage.removeItem(AI_KEY_HINT_KEY);
+          refreshChips();
+        });
+
+        // Floating fixed-position container — attach to body so React re-renders
+        // can't unmount it.
+        document.body.appendChild(container);
+      }
+
+
+      // Tag <body> with the current route so route-scoped CSS (e.g. AskPhase
+      // safe-area constraints in <style> above) can target the right page.
+      function syncRouteAttribute() {
+        const path = (window.location.pathname || '').toLowerCase().replace(/^\//, '');
+        document.body.setAttribute('data-route', path || 'home');
+      }
+
+      // Route-aware injection that runs whenever we land on Ask Phase or
+      // Settings. Both target React-rendered DOM that mounts a beat after the
+      // route change, hence the bounded retry loop.
+      function runRouteInjectors() {
+        syncRouteAttribute();
+
+        // The AI floating button lives on <body> so React re-renders can't
+        // unmount it — but that also means it'd persist across routes. Clear
+        // it (and any open modal) whenever the user isn't on AskPhase.
+        const onAskPhase = window.location.pathname === '/AskPhase';
+        const onSettings = window.location.pathname === '/Settings';
+        if (!onAskPhase) {
+          ['phase-ai-engine-toggle', 'phase-ai-settings-modal']
+            .forEach(id => { const el = document.getElementById(id); if (el) el.remove(); });
+        }
+
+        let tries = 0;
+        function tryInject() {
+          tries += 1;
+          if (onAskPhase) injectAskPhaseAIToggle();
+          const askPhaseReady = !onAskPhase || !!document.getElementById('phase-ai-engine-toggle');
+          if (!askPhaseReady && tries < 10) setTimeout(tryInject, 150);
+        }
+        tryInject();
+      }
+
+      // Run only when the SPA route changes (or initially) — no full-tree observer.
+      window.addEventListener('popstate', () => setTimeout(runRouteInjectors, 50));
+      const _origPushState = history.pushState;
+      history.pushState = function () {
+        _origPushState.apply(this, arguments);
+        setTimeout(runRouteInjectors, 50);
+      };
+      const _origReplaceState = history.replaceState;
+      history.replaceState = function () {
+        _origReplaceState.apply(this, arguments);
+        setTimeout(runRouteInjectors, 50);
+      };
+      // Initial check shortly after the React app mounts. The 100ms delay is
+      // enough for React to commit its first render, while keeping perceived
+      // boot snappy (down from the old 500ms).
+      setTimeout(runRouteInjectors, 100);
+
+      // Native Bridge Proxy for Notifications
+      const OriginalNotification = window.Notification;
+      
+      class NotificationProxy {
+        constructor(title, options) {
+          // Critical-notif feature removed — always schedule as a regular alert.
+          const isCritical = false;
+          const body = options ? options.body : '';
+          if (window.NativeBridge && window.NativeBridge.schedule) {
+            window.NativeBridge.schedule(title, body, isCritical);
+          } else if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.iosBridge) {
+            window.webkit.messageHandlers.iosBridge.postMessage({
+              title: title,
+              body: body,
+              isCritical: isCritical
+            });
+          }
+          if (OriginalNotification && OriginalNotification.permission === 'granted') {
+            try { new OriginalNotification(title, options); } catch (e) {}
+          }
+        }
+
+        static get permission() {
+          return OriginalNotification ? OriginalNotification.permission : 'granted';
+        }
+
+        static requestPermission() {
+          if (OriginalNotification) {
+            return OriginalNotification.requestPermission();
+          }
+          return Promise.resolve('granted');
+        }
+      }
+      
+      window.Notification = NotificationProxy;
+    </script>
+ </body>
+</html>

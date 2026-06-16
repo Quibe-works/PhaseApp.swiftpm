@@ -1,0 +1,1 @@
+import{u as r,r as a}from"./index-Bp52fCRg.js";function i(o){const t=r();a.useEffect(()=>{if(!t)return;const e=t.getScroll(o);e>0&&requestAnimationFrame(()=>{window.scrollTo({top:e,behavior:"instant"})})},[o])}export{i as u};
